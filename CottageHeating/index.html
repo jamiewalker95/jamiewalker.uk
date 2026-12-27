@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare pellet-heating schedules, running cost and hopper range for a cottage.">
+  <meta name="theme-color" content="#173e32">
+  <title>Cottage heating planner</title>
+  <link rel="stylesheet" href="/CottageHeating/styles.css">
+  <script src="/CottageHeating/app.js" defer></script>
+</head>
+<body>
+  <header class="site-nav">
+    <a class="brand" href="/"><span>JW</span><strong>jamiewalker.uk</strong></a>
+    <a class="back" href="/">Back to projects</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__copy">
+        <h1>Cottage heat</h1>
+      </div>
+      <div class="hero__gauge" aria-hidden="true">
+        <div class="gauge__ring"><span>20<small>°C</small></span></div>
+      </div>
+    </section>
+
+    <section class="planner" id="planner">
+      <div class="section-heading">
+        <div><p class="eyebrow">Thistle Cottage</p><h2>Set the known bits.</h2></div>
+        <p>Building estimates calibrated using the September 2026 EPC for Thistle Cottage. Boiler specifications are provisional until the make and model are confirmed.</p>
+      </div>
+
+      <form class="controls" id="heating-form">
+        <fieldset>
+          <legend>Building</legend>
+          <label>Heated floor area <span><output id="area-out">215</output> m²</span><input id="area" type="range" min="30" max="250" value="215" step="5"></label>
+          <label>Insulation
+            <select id="insulation"><option value="good">Good / recently upgraded</option><option value="average" selected>Mixed / typical cottage</option><option value="poor">Draughty / little insulation</option></select>
+          </label>
+          <label>Thermal mass
+            <select id="mass"><option value="light">Light / quick to change</option><option value="medium" selected>Mixed construction</option><option value="heavy">Heavy stone / slow to change</option></select>
+          </label>
+          <label>Typical outside temperature <span><output id="outside-out">5</output>°C</span><input id="outside" type="range" min="-5" max="14" value="5" step="1"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Routine</legend>
+          <label>Comfort temperature <span><output id="comfort-out">20</output>°C</span><input id="comfort" type="range" min="16" max="23" value="20" step="0.5"></label>
+          <label>Away temperature <span><output id="away-temp-out">15</output>°C</span><input id="away-temp" type="range" min="8" max="20" value="15" step="0.5"></label>
+          <div class="split">
+            <label>Leave at<input id="away-start" type="time" value="08:00"></label>
+            <label>Home by<input id="away-end" type="time" value="17:30"></label>
+          </div>
+          <p class="hint">The planner starts warming before “home by” where the appliance has enough output.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Pellet heater</legend>
+          <label>Type
+            <select id="appliance"><option value="air">Room-air pellet stove</option><option value="hydro">Hydro stove / radiators</option><option value="boiler" selected>Pellet boiler</option></select>
+          </label>
+          <div class="split">
+            <label>Min output<input id="min-output" type="number" min="0.5" max="20" step="0.5" value="2.5"><span class="suffix">kW</span></label>
+            <label>Max output<input id="max-output" type="number" min="2" max="40" step="0.5" value="15"><span class="suffix">kW</span></label>
+          </div>
+          <label>Efficiency <span><output id="efficiency-out">87</output>%</span><input id="efficiency" type="range" min="65" max="95" value="87" step="1"></label>
+          <div class="split">
+            <label>Hopper size<input id="hopper" type="number" min="3" max="500" step="1" value="15"><span class="suffix">kg</span></label>
+            <label>15 kg bag price<input id="bag-price" type="number" min="1" max="30" step="0.25" value="8.50"><span class="suffix">£</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="household">
+          <legend>Household &amp; hot water</legend>
+          <div class="household__controls">
+            <label>People staying today <span><output id="people-out">2</output></span><input id="people" type="range" min="0" max="10" value="2" step="1"></label>
+            <label>Showers per person / day <span><output id="showers-out">1</output></span><input id="showers" type="range" min="0" max="3" value="1" step="0.5"></label>
+            <label>Average shower duration <span><output id="shower-minutes-out">8</output> min</span><input id="shower-minutes" type="range" min="2" max="25" value="8" step="1"></label>
+            <label>Shower flow rate <span><output id="shower-flow-out">8</output> L/min</span><input id="shower-flow" type="range" min="4" max="18" value="8" step="1"></label>
+            <label>Other warm water per person <span><output id="other-water-out">10</output> L/day</span><input id="other-water" type="range" min="0" max="50" value="10" step="5"></label>
+            <label>Baths / day (household) <span><output id="baths-out">0</output></span><input id="baths" type="range" min="0" max="5" value="0" step="1"></label>
+            <label>Cold water inlet temperature <span><output id="cold-water-out">10</output>°C</span><input id="cold-water" type="range" min="4" max="18" value="10" step="1"></label>
+            <label>Hot water supply<select id="water-source"><option value="auto">Pellet boiler or hydro stove (automatic)</option><option value="separate">Separate supply / electric showers</option></select></label>
+            <label>Daily cylinder &amp; pipe heat loss <span><output id="water-loss-out">1.5</output> kWh</span><input id="water-loss" type="range" min="0" max="5" value="1.5" step="0.5"></label>
+          </div>
+          <p class="hint" id="water-summary" aria-live="polite"></p>
+          <p class="hint">Estimates mixed water at 40°C and 80 litres per bath. These values describe water use, not cylinder thermostat settings. Space heating runtime and starts are estimated separately.</p>
+        </fieldset>
+      </form>
+
+      <div class="results" aria-live="polite">
+        <div class="result-card result-card--steady">
+          <p class="tag">Plan A</p><h3>Keep it steady</h3><div class="result-main"><strong id="steady-kg">—</strong><span>kg pellets / day</span></div>
+          <dl><div><dt>Daily cost</dt><dd id="steady-cost">—</dd></div><div><dt>Space heating runtime</dt><dd id="steady-runtime">—</dd></div><div><dt>Space heating starts</dt><dd id="steady-starts">—</dd></div><div><dt>Hopper lasts</dt><dd id="steady-hopper">—</dd></div><div><dt>Space heating pellets</dt><dd id="steady-space">—</dd></div><div><dt>Hot water pellets</dt><dd id="steady-water">—</dd></div></dl>
+        </div>
+        <div class="result-card result-card--setback">
+          <p class="tag">Plan B</p><h3>Cool while away</h3><div class="result-main"><strong id="setback-kg">—</strong><span>kg pellets / day</span></div>
+          <dl><div><dt>Daily cost</dt><dd id="setback-cost">—</dd></div><div><dt>Space heating runtime</dt><dd id="setback-runtime">—</dd></div><div><dt>Space heating starts</dt><dd id="setback-starts">—</dd></div><div><dt>Hopper lasts</dt><dd id="setback-hopper">—</dd></div><div><dt>Space heating pellets</dt><dd id="setback-space">—</dd></div><div><dt>Hot water pellets</dt><dd id="setback-water">—</dd></div></dl>
+        </div>
+        <aside class="verdict"><p class="tag">What the model suggests</p><h3 id="verdict-title">Calculating…</h3><p id="verdict-copy"></p><p class="confidence" id="confidence"></p></aside>
+      </div>
+
+      <div class="chart-card">
+        <div><p class="tag">A day indoors</p><h3>Temperature and timing</h3></div>
+        <div class="legend"><span><i class="steady-dot"></i>Steady</span><span><i class="setback-dot"></i>Cool while away</span><span><i class="target-dot"></i>Target</span></div>
+        <div id="temperature-chart" class="chart" role="img" aria-label="Modelled indoor temperature through the day"></div>
+        <p class="chart-note" id="chart-note"></p>
+      </div>
+    </section>
+
+    <section class="answers">
+      <div class="section-heading section-heading--light"><div><p class="eyebrow">The practical bits</p><h2>What actually changes efficiency?</h2></div></div>
+      <div class="answer-grid">
+        <article><span>01</span><h3>Should the hopper be full?</h3><p>A fuller hopper gives longer between refills, not a more efficient burn. Keep pellets dry, close the lid, don’t exceed the manual’s fill level, and avoid running the feed completely empty if the manual warns against it.</p></article>
+        <article><span>02</span><h3>Steady or scheduled?</h3><p>Lower indoor temperatures reduce heat loss, so a setback can save fuel. The trade-off is recovery time and extra starts. Heavy buildings, underfloor heating and non-modulating boilers often favour smaller setbacks.</p></article>
+        <article><span>03</span><h3>Which pellets?</h3><p>Use only the specification in the appliance manual. ENplus A1 is a useful quality mark for domestic pellets. Damp pellets swell and break down; excess dust and poor fuel can disrupt the auger and combustion.</p></article>
+        <article><span>04</span><h3>What should we measure?</h3><p>For seven similar days, note bags added, outside and indoor temperature, running hours and starts. Repeat with one changed setting. That real data can replace the planner’s broad assumptions.</p></article>
+      </div>
+    </section>
+
+    <section class="calibrate">
+      <div><p class="eyebrow">A better answer in two weeks</p><h2>Run a simple A/B test.</h2></div>
+      <ol>
+        <li><strong>Week one</strong><span>Keep the usual steady temperature. Record pellets added, occupancy, showers and comfort once a day.</span></li>
+        <li><strong>Week two</strong><span>Use a modest 2–3°C workday setback. Keep everything else as similar as possible.</span></li>
+        <li><strong>Compare fairly</strong><span>Prefer weeks with similar weather. Divide pellet kg by the indoor–outdoor temperature difference to normalise the result.</span></li>
+      </ol>
+      <button class="button" id="print-plan" type="button">Print the test sheet</button>
+    </section>
+
+    <section class="method">
+      <details>
+        <summary>Thistle Cottage calibration <span>+</span></summary>
+        <div><p>The September 2026 EPC gives a heated floor area of 215 m², an energy rating of E (44), estimated annual space-heating demand of 34,178 kWh and hot-water demand of 2,973 kWh. It records mixed insulation and a pellet boiler supplying radiators and hot water.</p><p>The mixed-insulation heat-loss coefficient is estimated from the EPC space-heating demand and an assumed 3,000 annual heating degree days. Actual heat loss, thermal mass, operating efficiency and response time will need to be checked against measured usage. The default 15 kW maximum boiler output is a temporary modelling assumption.</p><p>Source: <a href="https://data.gov.scot/dataset/domestic_energy_performance_certificates___dataset_to_q1_2026">Scottish Government domestic EPC dataset, Q3 2026</a>.</p></div>
+      </details>
+      <details>
+        <summary>How this estimate works <span>+</span></summary>
+        <div><p>The page runs a small ten-minute heat-balance simulation. Floor area and insulation estimate heat loss; construction estimates how much heat the cottage stores. The appliance modulates between its stated minimum and maximum outputs, with a small allowance for each start. Pellet energy defaults to 4.8 kWh/kg.</p><p>Hot water energy is estimated from litres used × temperature rise × 0.001163 kWh per litre per degree, plus the entered cylinder and pipe losses. For a pellet-fed water supply, this is divided by appliance efficiency and pellet energy and added equally to both plans. The model does not simulate cylinder recovery, hot water priority or additional boiler starts.</p><p>It is a comparison tool, not a heating design, safety check or promise of consumption. A room stove may not heat the whole floor area evenly. Weather, wind, solar gain, doors, fuel and controls all matter. Always use the appliance manual and installer’s settings.</p></div>
+      </details>
+      <details>
+        <summary>Safety and reliable-operation notes <span>+</span></summary>
+        <div><p>Keep the hopper lid closed in use and pellets completely dry. Never put a head inside a bulk pellet store: stored pellets can release carbon monoxide. Keep alarms, flue inspection and servicing in line with the manufacturer and a competent installer. Do not change combustion or installer-menu parameters from a web estimate.</p></div>
+      </details>
+      <div class="sources"><p class="tag">Sources & further reading</p><a href="https://www.forestresearch.gov.uk/tools-and-resources/fthr/biomass-energy-resources/reference-biomass/facts-figures/typical-calorific-values-of-fuels/">Forest Research · pellet energy</a><a href="https://energysavingtrust.org.uk/advice/biomass/">Energy Saving Trust · biomass basics</a><a href="https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/831142/Annex_G_-_Biomass_Boiler_Best_Practice_Guidance_-_Operators__Maintenance_and_Service_Personnel.pdf">UK guidance · boiler operation</a><a href="https://www.hse.gov.uk/safetybulletins/co-wood-pellets.htm">HSE · pellet storage safety</a><a href="https://www.hetas.co.uk/consumer/advice-hub/advice-articles/wood-coal-and-smokeless-fuel-which-is-right-for-your-stove/">HETAS · pellet use and storage</a></div>
+    </section>
+  </main>
+  <footer><span>Built as a useful family experiment.</span><a href="/">jamiewalker.uk</a></footer>
+</body>
+</html>

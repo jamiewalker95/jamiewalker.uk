@@ -1,6 +1,10 @@
 {
   "routes": [
     {
+      "route": "/CottageHeating",
+      "rewrite": "/CottageHeating/index.html"
+    },
+    {
       "route": "/the-pink-lead/*",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow"
@@ -9,7 +13,7 @@
   ],
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/project.css", "/projects/*"]
+    "exclude": ["/project.css", "/projects/*", "/CottageHeating/*"]
   },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",
