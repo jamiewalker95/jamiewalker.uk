@@ -10,6 +10,7 @@ const settings = {
   insulation: { good: 0.65, average: 1, poor: 1.5 }, // Relative to the cottage EPC estimate
   mass: { light: 0.07, medium: 0.13, heavy: 0.23 },       // kWh/K per m²
   appliance: {
+    grant: { startupKg: 0.09, preheatHours: 2.2 },
     air: { startupKg: 0.055, preheatHours: 1.2 },
     hydro: { startupKg: 0.075, preheatHours: 1.8 },
     boiler: { startupKg: 0.09, preheatHours: 2.2 }
@@ -96,13 +97,13 @@ function duration(hours) {
 }
 
 function showResult(prefix, result, water) {
-  const hopper = +$('hopper').value;
+  const hopper = Math.max(0, +$('hopper').value * +$('fill').value / 100 - +$('reserve').value);
   const costPerKg = +$('bag-price').value / 15;
   $(`${prefix}-kg`).textContent = result.pellets.toFixed(1);
   $(`${prefix}-cost`).textContent = money(result.pellets * costPerKg);
   $(`${prefix}-runtime`).textContent = duration(result.runHours);
   $(`${prefix}-starts`).textContent = result.starts === 1 ? '1 start' : `${result.starts} starts`;
-  $(`${prefix}-hopper`).textContent = `${(hopper / result.pellets).toFixed(1)} days`;
+  $(`${prefix}-hopper`).textContent = hopper === 0 ? 'Refill due' : result.pellets > 0 ? `${(hopper / result.pellets).toFixed(1)} days` : 'No demand';
   $(`${prefix}-space`).textContent = `${(result.pellets - water.pellets).toFixed(1)} kg`;
   $(`${prefix}-water`).textContent = water.pelletHeated ? `${water.pellets.toFixed(1)} kg` : 'Separate supply';
 }
@@ -126,7 +127,12 @@ function drawChart(steady, setback) {
 }
 
 function update() {
-  ['area','outside','comfort','away-temp','efficiency','people','showers','shower-minutes','shower-flow','other-water','baths','cold-water','water-loss'].forEach(id => $(`${id}-out`).textContent = $(id).value);
+  ['area','outside','comfort','away-temp','efficiency','people','showers','shower-minutes','shower-flow','other-water','baths','cold-water','water-loss','fill','reserve'].forEach(id => $(`${id}-out`).textContent = $(id).value);
+  const grantSelected = $('appliance').value === 'grant';
+  $('boiler-summary').textContent = grantSelected ? 'Grant tested output: 6.5–26.3 kW. Net efficiency: 96.4–97.4% under test conditions. Confirm whether your hopper holds 110 or 200 kg.' : 'Enter the output, efficiency and hopper capacity of your appliance.';
+  const loadedPellets = +$('hopper').value * +$('fill').value / 100;
+  const reserve = +$('reserve').value;
+  $('hopper-summary').textContent = `${loadedPellets.toFixed(0)} kg loaded · ${Math.max(0, loadedPellets - reserve).toFixed(0)} kg available before planned refill.`;
   const steady = model('steady');
   const setback = model('setback');
   const water = hotWaterDemand();
@@ -149,12 +155,22 @@ function update() {
     $('verdict-copy').textContent = 'The estimated difference in total daily fuel is small. Hot water demand is included equally in both plans.';
   }
   const loadAtComfort = steady.heatLoss * (steady.comfort - +$('outside').value);
-  const sizing = steady.maxPower < loadAtComfort ? ' The entered heater output may be too low for this building estimate.' : '';
+  const sizing = steady.maxPower < loadAtComfort ? ' The entered heater output may be too low for this building estimate.' : loadAtComfort < +$('min-output').value ? ' Demand is below minimum output, so the boiler may cycle.' : '';
   $('confidence').textContent = `Indicative only. Estimated heat needed at comfort: ${loadAtComfort.toFixed(1)} kW.${sizing}`;
   $('chart-note').textContent = `The shaded band is the away period. “Home by” is ${$('away-end').value}; the setback plan starts recovery before then.`;
   drawChart(steady, setback);
 }
 
 inputs.forEach(input => input.addEventListener('input', update));
+$('appliance').addEventListener('change', () => {
+  if ($('appliance').value === 'grant') {
+    $('min-output').value = 6.5;
+    $('max-output').value = 26.3;
+    $('efficiency').value = 96.4;
+    $('hopper').value = 110;
+    $('reserve').value = 20;
+    update();
+  }
+});
 $('print-plan').addEventListener('click', () => window.print());
 update();
