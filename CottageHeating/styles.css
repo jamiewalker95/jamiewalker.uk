@@ -38,6 +38,8 @@ input[type="range"] { min-height:20px; accent-color:var(--forest); border:0; }
 .split { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .suffix { position:absolute; right:10px; bottom:14px; color:#68736e; font-size:.7rem; }
 .hint { margin:16px 0 0; color:#707a75; font-size:.72rem; line-height:1.5; }
+.planner-tools { max-width:1300px; margin:-12px auto 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:.76rem; color:#59635e; }
+.button--outline { color:var(--forest); background:transparent; border:1px solid var(--forest); }
 .results { max-width:1300px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr .85fr; }
 .result-card,.verdict { min-width:0; padding:30px; color:#fff; background:var(--forest); border-right:1px solid rgba(255,255,255,.2); }
 .result-card--setback { background:#27584a; }
@@ -53,6 +55,17 @@ dd { margin:4px 0 0; font-weight:800; }
 .verdict h3 { font-size:2.2rem; line-height:1.05; }
 .verdict > p:not(.tag):not(.confidence) { line-height:1.55; }
 .confidence { padding-top:14px; border-top:1px solid rgba(23,36,31,.3); font-size:.72rem; line-height:1.5; }
+.comparison { max-width:1300px; margin:0 auto; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); background:var(--cream); border:1px solid var(--rule); }
+.comparison div { padding:20px 28px; }
+.comparison div + div { border-left:1px solid var(--rule); }
+.comparison span { display:block; color:#59635e; font-size:.75rem; margin-bottom:8px; }
+.comparison strong { font-size:1.3rem; }
+.usage-check { max-width:1300px; margin:28px auto 0; padding:30px; border:1px solid var(--rule); background:#fff; }
+.usage-check h3 { margin:0; font-family:Georgia,serif; font-size:1.8rem; font-weight:400; }
+.usage-check > p { max-width:780px; color:#59635e; font-size:.88rem; line-height:1.6; }
+.usage-check__controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; max-width:700px; }
+.usage-check .usage-check__result { max-width:none; padding:14px 16px; background:#edf3ec; color:var(--forest); font-weight:700; }
+@media(max-width:600px) { .comparison,.usage-check__controls { grid-template-columns:1fr; } .comparison div + div { border-left:0; border-top:1px solid var(--rule); } }
 .chart-card { max-width:1300px; margin:28px auto 0; padding:30px; border:1px solid var(--rule); background:#fff; }
 .chart-card > div:first-child { display:inline-block; }
 .legend { float:right; display:flex; gap:18px; font-size:.72rem; }
@@ -91,4 +104,13 @@ details div { max-width:800px; padding-bottom:22px; color:#5c6762; line-height:1
 footer { padding:30px clamp(24px,8vw,130px); display:flex; justify-content:space-between; color:#cbd4d0; background:var(--forest); font-size:.76rem; }
 @media(max-width:950px){.controls{grid-template-columns:1fr}fieldset{border-right:0;border-bottom:1px solid var(--rule)}.results{grid-template-columns:1fr 1fr}.verdict{grid-column:1/-1}.answer-grid{grid-template-columns:1fr 1fr}.answer-grid article:nth-child(3){border-left:0}.calibrate{grid-template-columns:1fr}.calibrate .button{grid-column:1}.section-heading{display:block}.section-heading>p{margin-top:24px}}
 @media(max-width:600px){.hero{gap:16px}.gauge__ring{width:74px;border-width:8px}.gauge__ring span{font-size:1.5rem}.gauge__ring small{font-size:.7rem}.results{display:block}.result-card{border-right:0;border-bottom:1px solid rgba(255,255,255,.2)}.answer-grid{display:block}.answer-grid article+article{padding-left:0;border-left:0;border-top:1px solid #59625e}.answer-grid h3{min-height:0}.legend{float:none;margin-top:20px;flex-wrap:wrap}.calibrate li{grid-template-columns:1fr;gap:8px}.site-nav{padding:0 18px}.back{font-size:.64rem}}
-@media print {.site-nav,.hero,.intro,.planner,.answers,.method,footer,.calibrate>div,.calibrate .button{display:none!important}.calibrate{display:block;padding:20px;background:#fff}.calibrate ol{margin-top:30px}.calibrate li{min-height:220px;align-content:start}.calibrate li::after{content:"Pellets added: __________ kg    Indoor temp: ______ °C    Outdoor temp: ______ °C\A Comfort / notes: _________________________________________________\A _________________________________________________________________"; white-space:pre; margin-top:25px; line-height:2}.calibrate li span{max-width:650px}}
+.print-sheet { display:none; }
+@media print {
+  .site-nav,.hero,.planner,.answers,.method,footer,.calibrate>.button,.calibrate>ol,.calibrate>div:not(.print-sheet) { display:none!important; }
+  .calibrate { display:block; padding:0; background:#fff; }
+  .print-sheet { display:block; color:#000; font-size:10pt; }
+  .print-sheet h2 { font-size:20pt; }
+  .print-sheet table { width:100%; border-collapse:collapse; }
+  .print-sheet th,.print-sheet td { border:1px solid #888; padding:5px; height:32px; text-align:left; }
+  .print-sheet tr:nth-child(8) { border-top:2px solid #000; }
+}
